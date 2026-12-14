@@ -1,137 +1,379 @@
-# NetPulse — Network Operations Centre
+# NetPulse -- Telecom Network Operations Centre (NOC)
 
-**Handover reference:** `NOC-5149`  
-**Project type:** Network telemetry analytics and incident investigation prototype
+**Handover Reference:** `NOC-5149`\
+**Project Type:** Network Telemetry Analytics and Incident Investigation
+Platform
 
-NetPulse processes a 48-hour, 5-minute network telemetry dataset for the supplied cell inventory. It provides a browser-based NOC dashboard for network traffic, incidents, cell availability, sleeping-cell suspects, cell inventory, and ETL execution details.
+## Overview
 
-## Features
+NetPulse is a web-based Telecom Network Operations Centre (NOC)
+dashboard designed to monitor network performance, identify service
+disruptions, and analyze cell-level network health.
 
-- Chunked CSV ingestion with parallel normalization workers.
-- SQLite storage and deduplication by `(cell_id, ts)`; the highest `ingest_seq` is retained.
-- Chronological traffic-volume reconstruction, including counter-reset handling.
-- Site-level incident detection and maintenance-window classification.
-- Explainable sleeping-cell heuristic.
-- Dashboard with overview KPIs, traffic chart, vendor footprint, incident log, incident investigation, availability heatmap, sleeping-cell list, cell inventory, and pipeline summary.
-- Search and vendor filtering in the cell inventory.
-- Responsive layout for desktop and smaller screens.
+The platform processes a 48-hour, 5-minute network telemetry dataset and
+provides a centralized interface for monitoring network traffic,
+incidents, cell availability, sleeping-cell suspects, and network
+inventory.
 
-## Project structure
+NetPulse features a modern telecom-inspired interface with a dark navy
+theme, interactive network topology visualization, network status
+indicators, alarm monitoring panels, KPI analytics, and detailed
+incident investigation capabilities.
 
-```text
+The project aims to demonstrate how network operators can monitor
+network health, identify abnormal cell behavior, investigate outages,
+and analyze network performance through a unified dashboard.
+
+## Key Features
+
+### 1. Network Overview Dashboard
+
+-   Network health and availability summary.
+-   Total network traffic analytics.
+-   Average PRB utilization.
+-   Active incident and sleeping-cell summaries.
+-   Vendor footprint visualization.
+-   Hourly network traffic charts.
+
+### 2. Network Topology Visualization
+
+-   Interactive schematic network topology.
+-   Visual representation of network sites and cells.
+-   Connected network nodes and links.
+-   Color-coded network status indicators.
+-   Filters for All, Faults, Sites, and Cells.
+-   Search and selection of network elements.
+-   Site and cell information through interactive elements.
+
+*Note: The topology is a logical visualization based on available
+project data, not a live geographical representation of physical telecom
+infrastructure.*
+
+### 3. Incident Management
+
+-   Automatic network incident detection.
+-   Site-level outage identification.
+-   Planned and unplanned incident classification.
+-   Incident investigation and timeline visualization.
+-   Identification of affected cells.
+
+### 4. Alarm and Fault Monitoring
+
+-   Network fault visibility.
+-   Incident severity-oriented status indicators.
+-   Network status monitoring.
+-   Fault filtering and investigation.
+
+### 5. Cell Availability Heatmap
+
+-   Cell-level availability monitoring.
+-   Visual representation of network downtime.
+-   Identification of missing readings and unavailable intervals.
+
+### 6. Sleeping Cell Detection
+
+-   Detection of suspicious zero-traffic cells.
+-   Previous-day traffic comparison.
+-   Consecutive interval analysis.
+-   Identification of potential sleeping cells for investigation.
+
+### 7. Cell Inventory Management
+
+-   Cell-level inventory information.
+-   Vendor-based filtering.
+-   Cell ID search.
+-   Cell status and traffic information.
+
+### 8. Data Pipeline Monitoring
+
+-   CSV ingestion and processing.
+-   Parallel normalization workers.
+-   Duplicate reading detection.
+-   ETL execution statistics.
+-   Late-arriving telemetry processing.
+-   SQLite database storage.
+
+## Technology Stack
+
+  Component                 Technology
+  ------------------------- -------------------------
+  Programming Language      Python
+  Backend Framework         Flask
+  Data Processing           Pandas
+  Database                  SQLite
+  Frontend                  HTML5, CSS3, JavaScript
+  Data Visualization        Browser Canvas API
+  Development Environment   Visual Studio Code
+  Browser                   Google Chrome
+
+## Project Structure
+
+``` text
 netpulse_noc/
+│
 ├── app.py
+├── apply_late.py
 ├── requirements.txt
 ├── README.md
 ├── run_netpulse.bat
+├── pipeline_status.json
+├── .gitignore
+│
 ├── data/
 │   ├── cells.csv
 │   ├── maintenance.csv
-│   └── kpi_5min.csv
+│   ├── kpi_5min.csv
+│   └── kpi_late.csv
+│
 ├── templates/
 │   └── index.html
+│
 └── static/
     ├── app.js
     └── style.css
 ```
 
-## Run on Windows
+The SQLite database (`netpulse.db`) is generated locally and is not
+included in the Git repository.
 
-### Quick start
+## Installation and Setup
 
-1. Extract the ZIP.
-2. Open the extracted `netpulse_noc` folder.
-3. Double-click `run_netpulse.bat`.
-4. Wait for the ETL to finish, then open **http://127.0.0.1:5000** in your browser.
+### Prerequisites
 
-The first run creates a virtual environment, installs dependencies, processes the CSV files, and starts the local Flask server. Keep the command window open while using the dashboard.
+-   Python 3.10 or later
+-   pip
+-   Git
+-   Google Chrome or another modern browser
 
-### Manual setup (PowerShell)
+### Step 1: Clone the Repository
 
-```powershell
-cd netpulse_noc
+``` bash
+git clone https://github.com/Nishigandha-14/DigiPlusIT_Assignment.git
+```
+
+Navigate to the project folder:
+
+``` bash
+cd DigiPlusIT_Assignment/netpulse_noc
+```
+
+If NetPulse is stored directly in the repository root, use the
+repository root instead.
+
+### Step 2: Create a Virtual Environment
+
+``` bash
 py -m venv .venv
+```
+
+Activate it on Windows:
+
+``` powershell
 .venv\Scripts\Activate.ps1
+```
+
+### Step 3: Install Dependencies
+
+``` bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
 
-# Run ETL once (rebuilds the local SQLite database)
+### Step 4: Process Network Telemetry Data
+
+Run the main ETL pipeline:
+
+``` bash
 py app.py --process --workers 4
+```
 
-# Start the dashboard
+This processes the supplied CSV files, normalizes telemetry records,
+removes duplicates, calculates traffic metrics, and initializes the
+SQLite database.
+
+### Step 5: Apply Late-Arriving Data
+
+After the main ETL execution, run:
+
+``` bash
+py apply_late.py
+```
+
+This processes late-arriving telemetry records from `data/kpi_late.csv`,
+applies the deduplication rules, and recalculates affected cell traffic
+and monitoring results.
+
+### Step 6: Start the Flask Application
+
+``` bash
 py app.py
 ```
 
-Open http://127.0.0.1:5000. Stop the server with `Ctrl+C`.
+### Step 7: Open the Dashboard
 
-### Reprocess updated CSV files
+Open Google Chrome and navigate to:
 
-Replace the files in `data/`, then run:
-
-```powershell
-py app.py --process --workers 4
+``` text
+http://127.0.0.1:5000
 ```
 
-**Important:** ETL initializes a fresh database each time. Back up any local database before reprocessing if you need to retain it.
+The NetPulse dashboard will be accessible locally.
 
-## Processing rules implemented
+Press `Ctrl + C` in the terminal to stop the Flask server.
 
-- **R1 — Duplicates:** `(cell_id, ts)` is unique. A row replaces the stored row only when its `ingest_seq` is higher.
-- **R2 — Late rows:** Deduplicated readings are queried chronologically before counter calculations; processing does not rely on arrival order.
-- **R3 — Traffic:** The first reading for a cell has zero interval traffic. Otherwise, traffic is the current counter minus the previous chronological counter. If the counter decreases, the current counter is treated as traffic after a restart. GB uses decimal 1,000,000,000 bytes.
-- **R4 — Down:** Only `avail_sec == 0` is down. A missing reading is not classified as down.
-- **R5 — Incidents:** A cell outage requires at least three consecutive 5-minute down readings. A missing timestamp or available reading breaks the run. Overlapping outage spans at the same site are merged, retaining the affected cell IDs.
-- **R6 — Planned:** Maintenance timestamps are interpreted as IST and converted to UTC. An incident is planned only when its entire merged time span is contained in one maintenance window for that site.
-- **R7 — PRB:** `prb_util` is treated as a percentage on a 0–100 scale. Null values are excluded from the average.
+## Running with the Batch File
 
-## Sleeping-cell heuristic
+On Windows, the project also provides:
 
-The detector examines the latest date represented in the telemetry and compares each interval with the matching UTC time on the previous day. A suspect must have at least 12 consecutive 5-minute intervals with positive availability, zero calculated traffic, and at least 10 MB of traffic in the matching previous-day interval. Decommissioned cells are excluded.
+``` text
+run_netpulse.bat
+```
 
-This is a **heuristic for investigation**, not proof of a fault. The baseline comparison assumes the dataset contains matching 5-minute intervals on the previous day.
+This can be used as a quick-start option for setting up and running the
+application. Follow the manual setup instructions if you need to process
+late-arriving records separately.
 
-## API endpoints
+## Data Processing Rules
 
-| Endpoint | Purpose |
-|---|---|
-| `GET /api/summary` | Dashboard KPIs, vendor counts, hourly traffic |
-| `GET /api/incidents` | Incident list |
-| `GET /api/incidents/<id>` | Incident investigation details and timeline |
-| `GET /api/sleeping` | Sleeping-cell suspects |
-| `GET /api/cells?q=&vendor=` | Cell inventory with optional filters |
-| `GET /api/heatmap` | Cell-by-interval availability matrix |
-| `GET /api/pipeline` | Pipeline execution statistics |
+The application implements the following processing rules:
+
+-   **R1 -- Duplicate Handling:** Each `(cell_id, ts)` combination is
+    unique. A record replaces an existing record only when its
+    `ingest_seq` is higher.
+-   **R2 -- Late-Arriving Data:** Deduplicated readings are processed
+    chronologically before traffic calculations.
+-   **R3 -- Traffic Calculation:** The first reading for a cell has zero
+    interval traffic. Otherwise, traffic is calculated using the
+    difference between consecutive chronological counters. If the
+    counter decreases, the current counter is treated as traffic after a
+    restart.
+-   **R4 -- Network Downtime:** Only `avail_sec == 0` is classified as
+    down. Missing readings are not automatically considered downtime.
+-   **R5 -- Incident Detection:** A cell outage requires at least three
+    consecutive 5-minute down readings. Missing timestamps or available
+    readings break the consecutive-down sequence. Overlapping outage
+    spans at the same site are merged while retaining affected cell IDs.
+-   **R6 -- Maintenance Classification:** Maintenance timestamps are
+    interpreted as IST and converted to UTC. An incident is planned only
+    when its entire merged time span is contained within one maintenance
+    window for that site.
+-   **R7 -- PRB Utilization:** `prb_util` is treated as a percentage on
+    a 0--100 scale. Null values are excluded from average calculations.
+
+## Sleeping Cell Detection Logic
+
+The sleeping-cell detector examines the latest date available in the
+telemetry dataset and compares each interval with the matching UTC
+interval from the previous day.
+
+A cell is identified as a potential sleeping-cell suspect when it
+satisfies the following conditions:
+
+-   At least 12 consecutive 5-minute intervals.
+-   Positive network availability.
+-   Zero calculated traffic.
+-   At least 10 MB of traffic during the corresponding previous-day
+    interval.
+-   The cell is not decommissioned.
+
+The detection mechanism is a heuristic intended to identify suspicious
+network behavior for further investigation. It does not confirm an
+actual network fault.
+
+## API Endpoints
+
+The Flask backend provides the following API endpoints:
+
+  -----------------------------------------------------------------------
+  Endpoint                            Description
+  ----------------------------------- -----------------------------------
+  `GET /api/summary`                  Dashboard KPIs, vendor counts, and
+                                      hourly traffic
+
+  `GET /api/incidents`                Retrieves the incident list
+
+  `GET /api/incidents/<id>`           Retrieves incident investigation
+                                      details and timeline
+
+  `GET /api/sleeping`                 Retrieves sleeping-cell suspects
+
+  `GET /api/cells?q=&vendor=`         Retrieves cell inventory with
+                                      optional filters
+
+  `GET /api/heatmap`                  Retrieves cell availability
+                                      information
+
+  `GET /api/pipeline`                 Retrieves ETL and pipeline
+                                      execution statistics
+  -----------------------------------------------------------------------
 
 All API responses include the handover reference `NOC-5149`.
 
-## Data dictionary note
+## Database Management
 
-The supplied project data includes the three CSV inputs but no separate data dictionary. Therefore, the implementation follows the explicit R1–R7 rules above rather than guessing at a disputed dictionary entry. In particular, `prb_util` is interpreted according to R7. If an authoritative data dictionary becomes available, verify the disputed field against it.
+NetPulse uses SQLite for storing processed network telemetry and
+analytical results.
 
-## Technical stack
+The database is generated locally through the ETL process.
 
-- Python, Flask, Pandas
-- SQLite
-- HTML, CSS, JavaScript
-- Browser Canvas API for the traffic chart and heatmap
+The database file is excluded from GitHub to avoid uploading large
+generated files. Users should execute the processing commands to create
+their own local database.
 
-## Prototype scope and limitations
+**Important:** Running the main ETL command rebuilds the local database.
+If late-arriving records need to be incorporated, execute
+`py apply_late.py` after the main ETL process.
 
-- This is a local demonstration application, not a carrier-grade production NOC platform.
-- The Flask server binds to `127.0.0.1` and is not configured for public deployment.
-- Authentication, role-based access, audit logging, alert delivery, and production database operations are not included.
-- The supplied telemetry is treated as the source of truth; no external network device integration is configured.
-- Sleeping-cell flags are candidates for human review and should not be treated as confirmed incidents.
-- The first interval per cell has zero derived traffic because no prior counter is available.
+## Project Scope and Limitations
 
-## Submission checklist
+-   NetPulse is a local network monitoring and analytics prototype, not
+    a carrier-grade production NOC platform.
+-   The application processes the supplied historical telemetry dataset.
+-   The network topology is a schematic representation based on
+    available network inventory information.
+-   No live telecom network equipment integration is currently
+    configured.
+-   Real-time monitoring would require integration with external
+    telemetry sources such as SNMP, gNMI, or network-element APIs.
+-   Authentication, role-based access control, audit logging, and
+    production-grade alert delivery are not included.
+-   Sleeping-cell detection provides potential suspects for human
+    investigation rather than confirmed incidents.
 
-- [ ] Extract the ZIP into a writable folder.
-- [ ] Run `run_netpulse.bat` or follow the manual setup.
-- [ ] Confirm the dashboard opens at `http://127.0.0.1:5000`.
-- [ ] Review Overview, Incident log, Cell heatmap, Sleeping cells, Cell inventory, and Data pipeline.
-- [ ] Keep the source CSV files with the project when submitting.
+## Future Enhancements
 
-## Late rows
-After the main ETL, run `py apply_late.py` (reads `data/kpi_late.csv`). It upserts by R1 and recalculates traffic only for affected cells.
-A fresh `--process` rebuild drops late rows, so run `apply_late.py` again afterwards.
+-   Integration with live network telemetry sources.
+-   Geographical network topology using actual site coordinates.
+-   Real-time alarm notifications.
+-   Advanced network fault prediction using machine learning.
+-   Role-based authentication and operator management.
+-   Historical network performance comparison.
+-   Advanced root-cause analysis.
+-   Automated incident acknowledgement and resolution workflows.
+
+## Running the Project Locally
+
+``` bash
+pip install -r requirements.txt
+py app.py --process --workers 4
+py apply_late.py
+py app.py
+```
+
+Open:
+
+``` text
+http://127.0.0.1:5000
+```
+
+## Author
+
+**Nandini Salunkhe**
+
+GitHub: [Nishigandha-14](https://github.com/Nishigandha-14)
+
+## License
+
+This project is intended for academic and demonstration purposes. A
+formal open-source license should be added separately if permissions for
+reuse and redistribution are intended to be granted.
