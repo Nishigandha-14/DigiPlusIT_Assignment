@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NetPulse | Network Operations Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">N</div><div><b>netpulse</b><small>NETWORK INTELLIGENCE</small></div></div>
+  <div class="side-label">WORKSPACE</div>
+  <button class="nav active" data-page="overview"><span>◫</span> Overview</button>
+  <button class="nav" data-page="incidents"><span>◉</span> Incident log <i id="incident-count">—</i></button>
+  <button class="nav" data-page="heatmap"><span>▦</span> Cell heatmap</button>
+  <button class="nav" data-page="sleeping"><span>◌</span> Sleeping cells <i id="sleep-count">—</i></button>
+  <button class="nav" data-page="cells"><span>⌘</span> Cell inventory</button>
+  <div class="side-label pipeline-label">SYSTEM</div>
+  <button class="nav" data-page="pipeline"><span>⇄</span> Data pipeline</button>
+  <div class="sidebar-bottom"><div class="status-dot"></div><div><b>Pipeline connected</b><small>HANDOVER · NOC-5149</small></div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="topbar-title"><div class="eyebrow">NETPULSE / TELECOM NETWORK OPERATIONS</div><h1 id="page-title">Network overview</h1></div>
+<div class="top-meta"><div><small>MONITORING MODE</small><b><i class="signal-dot"></i> HISTORICAL TELEMETRY</b></div><div><small>REGION</small><b>INDIA</b></div><div><small>PLATFORM</small><b>NETPULSE NOC</b></div><button class="refresh" id="refresh">↻ Refresh data</button><div class="avatar">NOC</div></div></header>
+<section class="page active" id="page-overview">
+  <div class="map-command-strip"><div class="map-command-title"><span class="eyebrow light">GEOGRAPHICAL VIEW / LOGICAL TOPOLOGY</span><h2>Network connectivity map</h2><p>Sites, clusters and cell relationships from the monitored inventory</p></div><div class="map-command-actions"><label for="topology-search">Find unit / site</label><input id="topology-search" placeholder="Search cell ID or site ID"><button id="topology-reset" class="map-action">Reset view</button></div></div>
+  <div class="topology-layout">
+    <section class="topology-panel">
+      <div class="topology-toolbar"><div class="topology-tabs" id="topology-filters"><button class="selected" data-map-filter="ALL">All</button><button data-map-filter="FAULTS">Faults</button><button data-map-filter="SITES">Sites</button><button data-map-filter="CELLS">Cells</button></div><div class="map-caption"><span class="map-live-dot"></span> INVENTORY TOPOLOGY <span id="topology-count">Loading…</span></div></div>
+      <div class="topology-canvas-wrap"><canvas id="topology-canvas" aria-label="Logical network topology map"></canvas><div class="map-watermark">NETPULSE · LOGICAL TOPOLOGY</div><div class="map-zoom-controls"><button id="map-zoom-in" aria-label="Zoom in">+</button><button id="map-zoom-out" aria-label="Zoom out">−</button></div></div>
+      <div class="topology-footer"><span><i class="legend-node healthy"></i> Operational</span><span><i class="legend-node degraded"></i> Has down intervals</span><span><i class="legend-node offline"></i> Decommissioned</span><span class="topology-note">Schematic view · not geographic coordinates</span></div>
+    </section>
+    <aside class="network-side-panel"><div class="side-panel-head"><div><small>NETWORK SUMMARY</small><h3>Operational status</h3></div><span class="panel-live">● DATA</span></div><div class="network-stat"><span>Monitored cells</span><b id="map-total-cells">—</b></div><div class="network-stat"><span>Sites represented</span><b id="map-total-sites">—</b></div><div class="network-stat"><span>Cells with down slots</span><b class="warn-value" id="map-down-cells">—</b></div><div class="network-stat"><span>Sleeping cell suspects</span><b class="warn-value" id="map-sleep-cells">—</b></div><div class="alarm-mini-head"><span>ALARM / EVENT SUMMARY</span><span>48H WINDOW</span></div><div class="alarm-mini-row"><i class="alarm-mark critical"></i><span>Unplanned incidents</span><b id="map-unplanned">—</b></div><div class="alarm-mini-row"><i class="alarm-mark planned"></i><span>Planned incidents</span><b id="map-planned">—</b></div><div class="alarm-mini-row"><i class="alarm-mark sleeping"></i><span>Sleeping cell alerts</span><b id="map-sleeping-alerts">—</b></div><div class="selected-node" id="topology-detail"><small>SELECTED NETWORK ELEMENT</small><b>Choose a site or cell</b><p>Click a node on the topology to inspect its inventory details.</p></div></aside>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-head">TOTAL TRAFFIC <span class="kpi-icon blue">↗</span></div><div class="kpi-value" id="traffic">—</div><div class="kpi-foot">GB carried across network</div></div>
+    <div class="kpi-card"><div class="kpi-head">UNPLANNED INCIDENTS <span class="kpi-icon red">!</span></div><div class="kpi-value" id="unplanned">—</div><div class="kpi-foot">Requires NOC attention</div></div>
+    <div class="kpi-card"><div class="kpi-head">SLEEPING CELL SUSPECTS <span class="kpi-icon amber">◌</span></div><div class="kpi-value" id="sleeping">—</div><div class="kpi-foot">Available but unexpectedly idle</div></div>
+    <div class="kpi-card"><div class="kpi-head">AVERAGE PRB UTILISATION <span class="kpi-icon green">▥</span></div><div class="kpi-value" id="prb">—</div><div class="kpi-foot">Non-empty PRB readings only</div></div>
+  </div>
+  <div class="content-grid">
+    <div class="panel traffic-panel"><div class="panel-heading"><div><h3>Traffic throughput</h3><p>Hourly downlink volume · GB</p></div><span class="tag">48 HOURS</span></div><div class="chart-wrap"><canvas id="traffic-chart"></canvas></div></div>
+    <div class="panel"><div class="panel-heading"><div><h3>Vendor footprint</h3><p>Cells by equipment vendor</p></div></div><div id="vendor-list" class="vendor-list"></div></div>
+  </div>
+  <div class="panel"><div class="panel-heading"><div><h3>Latest incidents</h3><p>Site-level events after overlapping cell outages are merged</p></div><button class="text-btn" data-goto="incidents">View all →</button></div><div id="overview-incidents" class="table-wrap"></div></div>
+</section>
+<section class="page" id="page-incidents"><div class="section-intro"><div><h2>Incident intelligence</h2><p>Only runs of 3+ consecutive down intervals qualify. Missing readings are not outages.</p></div><select id="incident-filter"><option value="ALL">All incidents</option><option value="UNPLANNED">Unplanned</option><option value="PLANNED">Planned</option></select></div><div class="panel"><div id="incident-table" class="table-wrap"></div></div><div class="panel investigation-panel" id="investigation-panel" hidden><div class="panel-heading"><div><h3 id="investigation-title">Incident investigation</h3><p id="investigation-subtitle">Detailed outage analysis</p></div><button class="text-btn" id="close-investigation">Close ×</button></div><div id="investigation-content"></div></div></section>
+<section class="page" id="page-heatmap"><div class="section-intro"><div><h2>Cell availability map</h2><p>Every cell across the 48-hour window. Each column represents one 5-minute interval.</p></div><div class="heat-legend"><span><i class="missing"></i> Missing</span><span><i class="zero"></i> Zero traffic</span><span><i class="down"></i> Down</span><span><i class="traffic"></i> Traffic</span></div></div><div class="panel heat-panel"><div class="heat-toolbar"><span id="heat-meta">Loading cell matrix…</span><input id="heat-search" placeholder="Find cell or site"></div><div class="heat-scroll"><canvas id="heat-canvas"></canvas></div><div class="heat-foot"><span>← Earlier intervals</span><span>Later intervals →</span></div></div></section>
+<section class="page" id="page-sleeping"><div class="section-intro"><div><h2>Sleeping cell suspects</h2><p>Cells that remain available but carry zero traffic when the same time yesterday was busy.</p></div><span class="tag warning-tag">HEURISTIC DETECTION</span></div><div class="insight-banner"><b>Detection logic</b><span>At least 12 consecutive 5-minute intervals with availability above zero, zero current traffic, and at least 10 MB of traffic in the matching interval yesterday. Decommissioned cells are excluded.</span></div><div class="panel"><div id="sleep-table" class="table-wrap"></div></div></section>
+<section class="page" id="page-cells"><div class="section-intro"><div><h2>Cell inventory</h2><p>Explore the 480 monitored cells and their aggregated 48-hour KPIs.</p></div></div><div class="filters"><input id="cell-search" placeholder="Search cell ID or site ID"><select id="vendor-filter"><option value="">All vendors</option><option>ALPHA</option><option>BRAVO</option><option>CHARLIE</option></select></div><div class="panel"><div id="cell-table" class="table-wrap"></div></div></section>
+<section class="page" id="page-pipeline"><div class="section-intro"><div><h2>Data pipeline</h2><p>Streaming ingestion, deduplication, chronological reconstruction and KPI derivation.</p></div><span class="tag success-tag">PROCESS COMPLETE</span></div><div class="pipeline-steps"><div class="step done"><b>01</b><strong>CSV ingestion</strong><small>Chunked streaming read</small></div><div class="step done"><b>02</b><strong>Parallel workers</strong><small>Bounded worker pool</small></div><div class="step done"><b>03</b><strong>Deduplication</strong><small>Highest ingest_seq wins</small></div><div class="step done"><b>04</b><strong>KPI calculation</strong><small>Counter resets handled</small></div><div class="step done"><b>05</b><strong>Detection</strong><small>Incidents + sleeping cells</small></div></div><div class="panel"><div class="panel-heading"><div><h3>Processing summary</h3><p>Most recent pipeline execution</p></div></div><div id="pipeline-details" class="pipeline-details"></div></div><div class="note-box"><b>Data interpretation note</b><p>The supplied files do not include a separate data dictionary. This implementation follows the explicit R1–R7 rules in the problem statement. In particular, <code>prb_util</code> is treated as a percentage on a 0–100 scale, and missing PRB values are excluded from the average. Confirm the disputed dictionary line against the original dictionary when it is available.</p></div></section>
+<footer>NETPULSE TELECOM OPERATIONS CONSOLE <span>HANDOVER REF · NOC-5149</span></footer>
+</main></div>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body></html>

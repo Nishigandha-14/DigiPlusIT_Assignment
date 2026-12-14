@@ -1,0 +1,9 @@
+{
+  "rows_ingested": 279031,
+  "unique_readings": 273577,
+  "duplicates_removed": 5454,
+  "cells": 480,
+  "workers": 2,
+  "duration_seconds": 8.38,
+  "completed_at": "2026-12-14T11:39:19.503811+05:30"
+}
